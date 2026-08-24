@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mapa de planteles TOP de preescolar, primaria y secundaria con transición, asignación y disponibilidad.">
+  <title>Visor de planeación de matrícula 2026</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark"><i data-lucide="school"></i></div>
+      <div class="brand-copy">
+        <h1>Visor de planeación de matrícula 2026</h1>
+        <p>Asignación, transición y disponibilidad por plantel</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="statsButton" class="secondary-button" type="button"><i data-lucide="chart-column"></i><span>Resumen</span></button>
+        <button id="mobileMenu" class="icon-button mobile-menu" type="button" title="Mostrar filtros" aria-label="Mostrar filtros"><i data-lucide="menu"></i></button>
+      </div>
+    </header>
+
+    <section id="workspace" class="workspace">
+      <div id="map" class="map-canvas" aria-label="Mapa de planteles"></div>
+
+      <aside id="filterPanel" class="filter-panel open">
+        <div class="filter-heading">
+          <div><span class="eyebrow">Explorar planteles</span><h2>Filtros</h2></div>
+          <button id="hideFilters" class="icon-button" type="button" title="Ocultar filtros" aria-label="Ocultar filtros"><i data-lucide="chevron-left"></i></button>
+        </div>
+
+        <div class="filter-scroll">
+          <section class="visualization-panel">
+            <span>Visualización</span>
+            <label class="visibility-toggle"><input id="showSchools" type="checkbox" checked><span>Mostrar planteles</span></label>
+          </section>
+
+          <section class="filter-card">
+            <label class="field search-field">
+              <span>Buscar CCT o plantel</span>
+              <div><i data-lucide="search"></i><input id="searchInput" type="search" placeholder="Ej. 09DPR1234A" autocomplete="off"></div>
+              <div id="searchResults" class="search-results hidden"></div>
+            </label>
+
+            <label class="field"><span>Nivel educativo</span><select id="levelFilter"><option>Todos</option><option>Preescolar</option><option>Primaria</option><option>Secundaria</option></select></label>
+            <div class="field-row">
+              <label class="field"><span>Alcaldía</span><select id="alcaldiaFilter"><option>Todas</option></select></label>
+              <label class="field"><span>Turno</span><select id="turnoFilter"><option>Todos</option></select></label>
+            </div>
+
+            <div id="basicOnlyFilters">
+              <label class="field"><span>Condición operativa</span><select id="conditionFilter"><option>Todas</option><option value="Propuesto">Propuesto operativo</option><option value="Par M/V">Par matutino/vespertino</option><option value="Completado">TOP completado con base</option></select></label>
+              <label class="field"><span>Variación proyectada</span><select id="variationFilter"><option>Todas</option><option>Disminuye</option><option>Estable</option><option>Aumenta</option></select></label>
+            </div>
+
+            <div id="secondaryFilters">
+              <label class="field"><span>Disponibilidad secundaria</span><select id="availabilityFilter"><option>Todas</option><option value="90-100">90–100%</option><option value="75-89">75–89.9%</option><option value="menos-75">Menos de 75%</option></select></label>
+            </div>
+
+            <label class="field"><span>Indicador del mapa</span><select id="indicatorFilter"><option value="nivel">Nivel educativo</option><option value="matricula">Matrícula / ocupados</option><option value="variacion">Variación proyectada</option><option value="disponibilidad">Disponibilidad secundaria</option></select></label>
+
+            <div class="filter-actions">
+              <button id="fitFiltered" class="primary-button" type="button"><i data-lucide="locate-fixed"></i>Enfocar <span id="visibleCountButton">0</span></button>
+              <button id="resetFilters" class="text-button" type="button"><i data-lucide="filter-x"></i>Limpiar</button>
+            </div>
+            <button id="downloadCsv" class="download-button" type="button"><i data-lucide="download"></i>Descargar planteles visibles</button>
+          </section>
+
+          <div class="method-card">
+            <i data-lucide="circle-help"></i>
+            <div><b>Cómo se interpreta</b><p>Primaria avanza los grados y usa asignados como nuevo 1°. Preescolar suma asignados donde corresponde. En secundaria, disponibilidad = sobrantes ÷ lugares.</p></div>
+          </div>
+
+          <section class="kpi-strip">
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="building-2"></i></span><div><span class="kpi-label">Planteles visibles</span><strong id="kpiSchools">0</strong><small id="kpiSchoolsDetail">de 0 registros</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="users"></i></span><div><span class="kpi-label">Matrícula actual</span><strong id="kpiCurrent">0</strong><small>preescolar + primaria</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="graduation-cap"></i></span><div><span class="kpi-label">Nuevos asignados</span><strong id="kpiAssigned">0</strong><small>siguiente ciclo</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="chart-column"></i></span><div><span class="kpi-label">Proyección</span><strong id="kpiProjected">0</strong><small>preescolar + primaria</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="layers"></i></span><div><span class="kpi-label">Disponibilidad sec.</span><strong id="kpiAvailability">—</strong><small id="kpiAvailabilityDetail">0 lugares sobrantes</small></div></article>
+          </section>
+        </div>
+      </aside>
+
+      <button id="showFilters" class="show-filters hidden" type="button"><i data-lucide="chevron-right"></i>Filtros</button>
+
+      <div id="mapLegend" class="map-legend">
+        <button id="toggleLegend" type="button" aria-expanded="true"><i data-lucide="layers"></i><span>Leyenda</span><i data-lucide="chevron-right"></i></button>
+        <div id="legendItems" class="legend-items"></div>
+      </div>
+
+      <aside id="detailPanel" class="detail-panel hidden" aria-label="Detalle del plantel"></aside>
+      <div id="mapMessage" class="map-message">Cargando planteles…</div>
+    </section>
+
+    <div id="statsBackdrop" class="modal-backdrop hidden" role="presentation">
+      <section class="stats-modal" role="dialog" aria-modal="true" aria-label="Resumen estadístico">
+        <div class="modal-heading">
+          <div><span class="eyebrow">Vista consolidada</span><h2>Resumen de los planteles visibles</h2><p>Las cifras responden a los filtros activos del mapa.</p></div>
+          <button id="closeStats" class="icon-button" type="button" title="Cerrar" aria-label="Cerrar"><i data-lucide="x"></i></button>
+        </div>
+        <div id="statsLevels" class="stats-levels"></div>
+        <div class="table-wrap"><table><thead><tr><th>Alcaldía</th><th>Planteles</th><th>Matrícula actual*</th><th>Proyección*</th><th>Disponibilidad sec.</th></tr></thead><tbody id="statsTable"></tbody></table></div>
+        <p class="stats-footnote">* Matrícula y proyección corresponden a preescolar y primaria. En secundaria se reportan capacidad, ocupación y disponibilidad.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
