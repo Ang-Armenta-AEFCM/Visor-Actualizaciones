@@ -14,7 +14,7 @@
       <div class="brand-mark"><i data-lucide="school"></i></div>
       <div class="brand-copy">
         <h1>Visor de planeación de matrícula 2026</h1>
-        <p>Asignación, transición y disponibilidad por plantel</p>
+        <p>Información TOP y disponibilidad por plantel</p>
       </div>
       <div class="topbar-actions">
         <button id="statsButton" class="secondary-button" type="button"><i data-lucide="chart-column"></i><span>Resumen</span></button>
@@ -50,16 +50,11 @@
               <label class="field"><span>Turno</span><select id="turnoFilter"><option>Todos</option></select></label>
             </div>
 
-            <div id="basicOnlyFilters">
-              <label class="field"><span>Condición operativa</span><select id="conditionFilter"><option>Todas</option><option value="Propuesto">Propuesto operativo</option><option value="Par M/V">Par matutino/vespertino</option><option value="Completado">TOP completado con base</option></select></label>
-              <label class="field"><span>Variación proyectada</span><select id="variationFilter"><option>Todas</option><option>Disminuye</option><option>Estable</option><option>Aumenta</option></select></label>
-            </div>
-
             <div id="secondaryFilters">
               <label class="field"><span>Disponibilidad secundaria</span><select id="availabilityFilter"><option>Todas</option><option value="90-100">90–100%</option><option value="75-89">75–89.9%</option><option value="menos-75">Menos de 75%</option></select></label>
             </div>
 
-            <label class="field"><span>Indicador del mapa</span><select id="indicatorFilter"><option value="nivel">Nivel educativo</option><option value="matricula">Matrícula / ocupados</option><option value="variacion">Variación proyectada</option><option value="disponibilidad">Disponibilidad secundaria</option></select></label>
+            <label class="field"><span>Indicador del mapa</span><select id="indicatorFilter"><option value="nivel">Nivel educativo</option><option value="matricula">Matrícula / ocupados</option><option value="disponibilidad">Disponibilidad secundaria</option></select></label>
 
             <div class="filter-actions">
               <button id="fitFiltered" class="primary-button" type="button"><i data-lucide="locate-fixed"></i>Enfocar <span id="visibleCountButton">0</span></button>
@@ -70,14 +65,14 @@
 
           <div class="method-card">
             <i data-lucide="circle-help"></i>
-            <div><b>Cómo se interpreta</b><p>Primaria avanza los grados y usa asignados como nuevo 1°. Preescolar suma asignados donde corresponde. En secundaria, disponibilidad = sobrantes ÷ lugares.</p></div>
+            <div><b>Fuente mostrada</b><p>Preescolar y primaria reproducen únicamente las columnas de sus hojas TOP. En secundaria se conserva la información de disponibilidad.</p></div>
           </div>
 
           <section class="kpi-strip">
             <article class="kpi-card"><span class="kpi-icon"><i data-lucide="building-2"></i></span><div><span class="kpi-label">Planteles visibles</span><strong id="kpiSchools">0</strong><small id="kpiSchoolsDetail">de 0 registros</small></div></article>
-            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="users"></i></span><div><span class="kpi-label">Matrícula actual</span><strong id="kpiCurrent">0</strong><small>preescolar + primaria</small></div></article>
-            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="graduation-cap"></i></span><div><span class="kpi-label">Nuevos asignados</span><strong id="kpiAssigned">0</strong><small>siguiente ciclo</small></div></article>
-            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="chart-column"></i></span><div><span class="kpi-label">Proyección</span><strong id="kpiProjected">0</strong><small>preescolar + primaria</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="users"></i></span><div><span class="kpi-label">MATRICULA_TOTAL</span><strong id="kpiCurrent">0</strong><small>hojas TOP</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="graduation-cap"></i></span><div><span class="kpi-label">Demanda 26-27</span><strong id="kpiAssigned">0</strong><small>columnas Total</small></div></article>
+            <article class="kpi-card"><span class="kpi-icon"><i data-lucide="chart-column"></i></span><div><span class="kpi-label">Total reportado</span><strong id="kpiProjected">0</strong><small>bloque final TOP</small></div></article>
             <article class="kpi-card"><span class="kpi-icon"><i data-lucide="layers"></i></span><div><span class="kpi-label">Disponibilidad sec.</span><strong id="kpiAvailability">—</strong><small id="kpiAvailabilityDetail">0 lugares sobrantes</small></div></article>
           </section>
         </div>
@@ -101,8 +96,8 @@
           <button id="closeStats" class="icon-button" type="button" title="Cerrar" aria-label="Cerrar"><i data-lucide="x"></i></button>
         </div>
         <div id="statsLevels" class="stats-levels"></div>
-        <div class="table-wrap"><table><thead><tr><th>Alcaldía</th><th>Planteles</th><th>Matrícula actual*</th><th>Proyección*</th><th>Disponibilidad sec.</th></tr></thead><tbody id="statsTable"></tbody></table></div>
-        <p class="stats-footnote">* Matrícula y proyección corresponden a preescolar y primaria. En secundaria se reportan capacidad, ocupación y disponibilidad.</p>
+        <div class="table-wrap"><table><thead><tr><th>Alcaldía</th><th>Planteles</th><th>MATRICULA_TOTAL*</th><th>Demanda 26-27*</th><th>Total reportado*</th><th>Disponibilidad sec.</th></tr></thead><tbody id="statsTable"></tbody></table></div>
+        <p class="stats-footnote">* Sumas directas de las columnas visibles en las hojas TOP de preescolar y primaria.</p>
       </section>
     </div>
   </main>
